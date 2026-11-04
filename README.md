@@ -60,6 +60,7 @@
 
 <p>
   <img src="assets/stack/langchain.svg" height="40" alt="LangChain" title="LangChain"/>
+  <img src="assets/stack/langgraph.svg" height="40" alt="LangGraph" title="LangGraph"/>
   <img src="assets/stack/langfuse.svg" height="40" alt="Langfuse" title="Langfuse"/>
   <img src="assets/stack/claudecode.svg" height="40" alt="Claude Code" title="Claude Code"/>
   <img src="assets/stack/codex.svg" height="40" alt="Codex" title="Codex"/>

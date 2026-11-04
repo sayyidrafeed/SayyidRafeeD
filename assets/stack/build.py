@@ -74,6 +74,7 @@ ICONS = {
     "convex": ("si", "convex", {}),
     # ai
     "langchain": ("si", "langchain", {}),
+    "langgraph": ("si", "langgraph", {}),
     "langfuse": ("lobe", "langfuse-color", {}),
     "claudecode": ("lobe", "claudecode-color", {"scale": 1.1}),
     "codex": ("lobe", "codex-color", {"scale": 1.05}),
