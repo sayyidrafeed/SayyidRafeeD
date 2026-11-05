@@ -1,10 +1,15 @@
 <img align="right" width="400" src="https://github.com/user-attachments/assets/de7734b6-a9fa-4d81-9346-1c2014880c15" alt="Fern, illustrated by TTuSee"/>
 
-### Hi! You can call me Rafee
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/fern/header-dark.svg"/>
+  <img src="assets/fern/header-light.svg" height="68" alt="Hi! You can call me Rafee"/>
+</picture>
 
 - Third-year CS student based in Jakarta.
 - Love JavaScript stuff.
 - Happy to solve product and engineering problems.
+
+<img src="assets/fern/divider.svg" width="380" alt=""/>
 
 #### Frontend & Mobile
 

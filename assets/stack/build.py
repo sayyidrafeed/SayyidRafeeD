@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """Build the stack icons used in README.md.
 
-Every icon becomes the same tile: a 256x256 rounded square (#242938, the
-skillicons dark tile) with the logo fitted inside, plus a little transparent
-margin on the left and right so icons placed next to each other get an even gap.
+Every icon becomes the same tile: a 256x256 squircle (TILE, the skillicons dark
+tile tinted toward Fern purple) with a faint top highlight, the logo fitted
+inside, and a little transparent margin on the left and right so icons placed
+next to each other get an even gap.
 
 Usage:  python3 assets/stack/build.py          (rebuilds every icon)
 Add an icon: add a line to ICONS, run the script, add an <img> to README.md.
@@ -23,7 +24,8 @@ LOBE = "1.102.0"      # @lobehub/icons-static-svg
 SKILL = "https://raw.githubusercontent.com/tandpfun/skill-icons/main/icons/{}.svg"
 DEVICON = "https://cdn.jsdelivr.net/gh/devicons/devicon@v2.16.0/icons/{0}/{0}-{1}.svg"
 
-TILE = "#242938"
+SKILL_TILE = "#242938"
+TILE = "#2B2438"      # skillicons tile tinted toward Fern's hair purple
 BOX = 160             # logo fits in a BOX x BOX square centred in the tile
 PAD = 16              # transparent margin left and right
 
@@ -140,6 +142,38 @@ def inner(svg: str):
     return viewbox, body.strip()
 
 
+def squircle(size: int = 256, n: float = 5, steps: int = 96) -> str:
+    """Superellipse outline, close to the continuous-corner shape of iOS app icons."""
+    import math
+    r = size / 2
+    pts = []
+    for i in range(steps):
+        t = 2 * math.pi * i / steps
+        c, s_ = math.cos(t), math.sin(t)
+        x = r + r * math.copysign(abs(c) ** (2 / n), c)
+        y = r + r * math.copysign(abs(s_) ** (2 / n), s_)
+        pts.append(f"{x:.1f} {y:.1f}")
+    return "M" + "L".join(pts) + "Z"
+
+
+SQUIRCLE = squircle()
+
+
+def frame(bg: str, logo: str) -> str:
+    # top-lit material: a faint highlight fading out by mid-tile plus a hairline edge
+    return (
+        f'<svg xmlns="http://www.w3.org/2000/svg" width="{256 + 2 * PAD}" height="256" '
+        f'viewBox="{-PAD} 0 {256 + 2 * PAD} 256" fill="none">'
+        '<defs><linearGradient id="tile-hl" x1="0" y1="0" x2="0" y2="1">'
+        '<stop offset="0" stop-color="#fff" stop-opacity=".10"/>'
+        '<stop offset=".55" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>'
+        f'<path d="{SQUIRCLE}" fill="{bg}"/>'
+        f'<path d="{SQUIRCLE}" fill="url(#tile-hl)"/>'
+        f'<path d="{SQUIRCLE}" stroke="#fff" stroke-opacity=".08" stroke-width="2"/>'
+        f"{logo}</svg>\n"
+    )
+
+
 def tile(viewbox: str, body: str, fill: str | None, scale: float) -> str:
     _, _, vw, vh = (float(x) for x in viewbox.replace(",", " ").split())
     box = BOX * scale
@@ -149,22 +183,19 @@ def tile(viewbox: str, body: str, fill: str | None, scale: float) -> str:
         w, h = box * vw / vh, box
     x, y = (256 - w) / 2, (256 - h) / 2
     fill_attr = f' fill="{fill}"' if fill else ""
-    return (
-        f'<svg xmlns="http://www.w3.org/2000/svg" width="{256 + 2 * PAD}" height="256" '
-        f'viewBox="{-PAD} 0 {256 + 2 * PAD} 256" fill="none">'
-        f'<rect width="256" height="256" rx="60" fill="{TILE}"/>'
-        f'<svg x="{x:.2f}" y="{y:.2f}" width="{w:.2f}" height="{h:.2f}" viewBox="{viewbox}"{fill_attr}>'
-        f"{body}</svg></svg>\n"
+    return frame(
+        TILE,
+        f'<svg x="{x:.2f}" y="{y:.2f}" width="{w:.2f}" height="{h:.2f}" viewBox="{viewbox}"{fill_attr}>{body}</svg>',
     )
 
 
 def build(name: str, source: str, ref: str, opts: dict) -> str:
     if source == "skill":
-        viewbox, body = inner(get(SKILL.format(ref)))
-        return (
-            f'<svg xmlns="http://www.w3.org/2000/svg" width="{256 + 2 * PAD}" height="256" '
-            f'viewBox="{-PAD} 0 {256 + 2 * PAD} 256" fill="none">{body}</svg>\n'
-        )
+        _, body = inner(get(SKILL.format(ref)))
+        bg_rect = re.search(r'<rect(?=[^>]*width="256")(?=[^>]*height="256")[^>]*/>', body)
+        bg = re.search(r'fill="([^"]+)"', bg_rect.group(0)).group(1)
+        logo = body[: bg_rect.start()] + body[bg_rect.end():]
+        return frame(TILE if bg.upper() == SKILL_TILE.upper() else bg, logo)
     if source == "si":
         viewbox, body = inner(get(f"https://cdn.jsdelivr.net/npm/simple-icons@{SI}/icons/{ref}.svg"))
         return tile(viewbox, body, opts.get("fill") or si_color(ref), opts.get("scale", 1))
