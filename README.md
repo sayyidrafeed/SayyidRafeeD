@@ -6,7 +6,6 @@
 </picture>
 
 - Third-year CS student based in Jakarta.
-- Love JavaScript stuff.
 - Happy to solve product and engineering problems.
 
 <img src="assets/fern/divider.svg" width="380" alt=""/>
